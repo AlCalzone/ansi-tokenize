@@ -164,14 +164,29 @@ function splitCompoundSGRSequences(code: string): string[] {
 	return ret.map((part) => `\x1b[${part}m`);
 }
 
+// Each allowed code unit is a separate grapheme, including ESC. A single
+// combining mark, surrogate or CRLF sends the entire string through Intl.
+// oxlint-disable-next-line no-control-regex -- ESC introduces ANSI sequences.
+const simpleCells = /^[ -~\x1b\u2500-\u259f\u2800-\u28ff]+$/u;
+
 export function tokenize(str: string, endChar: number = Number.POSITIVE_INFINITY): Token[] {
 	const ret: Token[] = [];
 	let visible = 0;
-	let codeEndIndex = 0;
+	const iterator = simpleCells.test(str) ? undefined : segmenter.segment(str)[Symbol.iterator]();
+	let index = 0;
 
-	for (const { segment, index } of segmenter.segment(str)) {
-		// Skip segments consumed as part of an ANSI sequence
-		if (index < codeEndIndex) continue;
+	while (index < str.length) {
+		let segment: string;
+		if (iterator) {
+			const next = iterator.next();
+			if (next.done) break;
+			// Ignore graphemes consumed as part of an ANSI sequence.
+			if (next.value.index < index) continue;
+			index = next.value.index;
+			segment = next.value.segment;
+		} else {
+			segment = str[index];
+		}
 
 		const codePoint = segment.codePointAt(0)!;
 
@@ -218,7 +233,7 @@ export function tokenize(str: string, endChar: number = Number.POSITIVE_INFINITY
 			}
 
 			if (code) {
-				codeEndIndex = index + code.length;
+				index += code.length;
 				continue;
 			}
 		}
@@ -231,6 +246,7 @@ export function tokenize(str: string, endChar: number = Number.POSITIVE_INFINITY
 			fullWidth,
 		});
 
+		index += segment.length;
 		visible += fullWidth ? 2 : 1;
 
 		if (visible >= endChar) {
