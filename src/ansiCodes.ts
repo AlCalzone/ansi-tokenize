@@ -1,6 +1,8 @@
 import ansiStyles from "ansi-styles";
 import type { AnsiCode } from "./tokenize.js";
 import {
+	CC_0,
+	CC_CSI,
 	CC_OSC,
 	linkCodePrefix,
 	linkCodeSuffix,
@@ -25,6 +27,20 @@ for (const code of linkEndCodes) endCodesSet.add(code);
 export function normalizeLinkEndCode(endCode: string): string {
 	// Check for ESC ] first so SGR end codes skip the Set lookup
 	return endCode.charCodeAt(1) === CC_OSC && linkEndCodes.has(endCode) ? linkEndCode : endCode;
+}
+
+/** Whether the given code starts or ends a hyperlink */
+export function isLinkCode(code: string): boolean {
+	return code.startsWith(linkCodePrefix);
+}
+
+/** Whether the given code is an SGR reset. An empty parameter counts as 0, so that includes `ESC[m` and `ESC[00m`. */
+export function isResetCode(code: string): boolean {
+	if (code.charCodeAt(1) !== CC_CSI) return false;
+	for (let index = 2; index < code.length - 1; index++) {
+		if (code.charCodeAt(index) !== CC_0) return false;
+	}
+	return true;
 }
 
 export function getLinkStartCode(url: string, params?: Record<string, string>): string {

@@ -1,5 +1,10 @@
-import ansiStyles from "ansi-styles";
-import { endCodesSet, isIntensityCode, normalizeLinkEndCode } from "./ansiCodes.js";
+import {
+	endCodesSet,
+	isIntensityCode,
+	isLinkCode,
+	isResetCode,
+	normalizeLinkEndCode,
+} from "./ansiCodes.js";
 import type { AnsiCode } from "./tokenize.js";
 
 /** Reduces the given array of ANSI codes to the minimum necessary to render with the same style */
@@ -14,9 +19,9 @@ export function reduceAnsiCodesIncremental(
 ): AnsiCode[] {
 	let ret: AnsiCode[] = [...codes];
 	for (const code of newCodes) {
-		if (code.code === ansiStyles.reset.open) {
-			// Reset code, disable all codes
-			ret = [];
+		if (isResetCode(code.code)) {
+			// Reset code, disable all text styles. Hyperlinks are not a text style and stay open.
+			ret = ret.filter((retCode) => isLinkCode(retCode.code));
 		} else if (endCodesSet.has(code.code)) {
 			// This is an end code, disable all matching start codes
 			const endCode = normalizeLinkEndCode(code.code);
