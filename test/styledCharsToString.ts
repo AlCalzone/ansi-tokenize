@@ -350,3 +350,12 @@ test.each(["\x1b[0m", "\x1b[m"])("%j does not end an open hyperlink", (reset) =>
 
 	expect(actual).toBe(expected);
 });
+
+test("an empty parameter in a compound sequence only ends the styles before it", () => {
+	const str = "\x1b[31mred\x1b[;1mbold\x1b[m plain";
+	const expected = "\x1b[31mred\x1b[39m\x1b[1mbold\x1b[22m plain";
+
+	const actual = styledCharsToString(styledCharsFromTokens(tokenize(str)));
+
+	expect(actual).toBe(expected);
+});
