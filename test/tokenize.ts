@@ -810,3 +810,18 @@ test("keeps codes with colon subparameters together", () => {
 		{ type: "ansi", code: ansiStyles.green.open, endCode: ansiStyles.green.close },
 	]);
 });
+
+test("single-cell art and escapes agree with grapheme segmentation at every clip", () => {
+	const art = "a─█⣿";
+	for (const str of [
+		art,
+		`\x1b[1;38;2;1;2;3m${art}\x1b[0m`,
+		`\x1b]8;;https://example.org\x1b\\${art}\x1b]8;;\x1b\\`,
+		`\x1b[38;2;1${art}\x1b`,
+	]) {
+		for (let end = 1; end <= str.length; end++) {
+			// A leading wide character forces the general path.
+			expect(tokenize(str, end)).toEqual(tokenize("界" + str, end + 2).slice(1));
+		}
+	}
+});
