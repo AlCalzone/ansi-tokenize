@@ -1,6 +1,8 @@
 import ansiStyles from "ansi-styles";
 import type { AnsiCode } from "./tokenize.js";
 import {
+	CC_0,
+	CC_CSI,
 	CC_OSC,
 	linkCodePrefix,
 	linkCodeSuffix,
@@ -27,6 +29,20 @@ export function normalizeLinkEndCode(endCode: string): string {
 	return endCode.charCodeAt(1) === CC_OSC && linkEndCodes.has(endCode) ? linkEndCode : endCode;
 }
 
+/** Whether the given code starts or ends a hyperlink */
+export function isLinkCode(code: string): boolean {
+	return code.startsWith(linkCodePrefix);
+}
+
+/** Whether the given code is an SGR reset. An empty parameter counts as 0, so that includes `ESC[m` and `ESC[00m`. */
+export function isResetCode(code: string): boolean {
+	if (code.charCodeAt(1) !== CC_CSI) return false;
+	for (let index = 2; index < code.length - 1; index++) {
+		if (code.charCodeAt(index) !== CC_0) return false;
+	}
+	return true;
+}
+
 export function getLinkStartCode(url: string, params?: Record<string, string>): string {
 	const paramsStr = params
 		? Object.entries(params)
@@ -37,12 +53,12 @@ export function getLinkStartCode(url: string, params?: Record<string, string>): 
 }
 
 export function getEndCode(code: string): string {
-	if (endCodesSet.has(code)) return code;
+	if (endCodesSet.has(code) || isResetCode(code)) return code;
 	if (endCodesMap.has(code)) return endCodesMap.get(code)!;
 
 	// We have a few special cases to handle here:
 	// Links:
-	if (code.startsWith(linkCodePrefix)) {
+	if (isLinkCode(code)) {
 		if (code.endsWith("\x1B\\")) return linkEndCodeST;
 		if (code.endsWith("\x9C")) return linkEndCodeC1ST;
 		return linkEndCode; // BEL (\x07)

@@ -329,3 +329,33 @@ test("round-trips underline styles with colon subparameters", () => {
 
 	expect(actual).toBe(expected);
 });
+
+test.each(["\x1b[0m", "\x1b[m", "\x1b[00m", "\x1b[;m"])(
+	"%j ends every style before it",
+	(reset) => {
+		const str = `\x1b[1;31mred${reset} plain \x1b[31mred${reset} plain`;
+		const expected = "\x1b[1m\x1b[31mred\x1b[39m\x1b[22m plain \x1b[31mred\x1b[39m plain";
+
+		const actual = styledCharsToString(styledCharsFromTokens(tokenize(str)));
+
+		expect(actual).toBe(expected);
+	},
+);
+
+test.each(["\x1b[0m", "\x1b[m"])("%j does not end an open hyperlink", (reset) => {
+	const str = `\x1b]8;;https://example.com\x07\x1b[31mA${reset}B\x1b]8;;\x07C`;
+	const expected = "\x1b]8;;https://example.com\x07\x1b[31mA\x1b[39mB\x1b]8;;\x07C";
+
+	const actual = styledCharsToString(styledCharsFromTokens(tokenize(str)));
+
+	expect(actual).toBe(expected);
+});
+
+test("an empty parameter in a compound sequence only ends the styles before it", () => {
+	const str = "\x1b[31mred\x1b[;1mbold\x1b[m plain";
+	const expected = "\x1b[31mred\x1b[39m\x1b[1mbold\x1b[22m plain";
+
+	const actual = styledCharsToString(styledCharsFromTokens(tokenize(str)));
+
+	expect(actual).toBe(expected);
+});
