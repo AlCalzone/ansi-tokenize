@@ -232,6 +232,11 @@ This automatically figures out the least amount of escape codes necessary to ach
 	Placeholder for next release:
 	### __WORK IN PROGRESS__
 -->
+
+### **WORK IN PROGRESS**
+
+- Fix: treat `ESC[m` and `ESC[00m` as a reset and keep hyperlinks open on a reset (#103)
+
 ### 0.4.0 (2026-11-16)
 
 **Breaking**: Characters in the same style run now share one `styles` array, which makes `styledCharsFromTokens` and `styledCharsToString` faster.
