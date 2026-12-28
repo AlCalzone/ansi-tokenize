@@ -58,7 +58,7 @@ export function getEndCode(code: string): string {
 
 	// We have a few special cases to handle here:
 	// Links:
-	if (code.startsWith(linkCodePrefix)) {
+	if (isLinkCode(code)) {
 		if (code.endsWith("\x1B\\")) return linkEndCodeST;
 		if (code.endsWith("\x9C")) return linkEndCodeC1ST;
 		return linkEndCode; // BEL (\x07)
