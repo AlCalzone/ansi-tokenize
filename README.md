@@ -232,8 +232,7 @@ This automatically figures out the least amount of escape codes necessary to ach
 	Placeholder for next release:
 	### __WORK IN PROGRESS__
 -->
-
-### **WORK IN PROGRESS**
+### 0.4.1 (2026-12-28)
 
 - Fix: treat `ESC[m` and `ESC[00m` as a reset and keep hyperlinks open on a reset (#103)
 
