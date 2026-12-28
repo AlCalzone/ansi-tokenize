@@ -810,3 +810,9 @@ test("keeps codes with colon subparameters together", () => {
 		{ type: "ansi", code: ansiStyles.green.open, endCode: ansiStyles.green.close },
 	]);
 });
+
+test.each(["\x1b[0m", "\x1b[m", "\x1b[00m"])("%j is its own end code", (reset) => {
+	const tokens = tokenize(reset);
+
+	expect(tokens).toEqual([{ type: "ansi", code: reset, endCode: reset }]);
+});

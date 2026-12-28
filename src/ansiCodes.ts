@@ -53,7 +53,7 @@ export function getLinkStartCode(url: string, params?: Record<string, string>): 
 }
 
 export function getEndCode(code: string): string {
-	if (endCodesSet.has(code)) return code;
+	if (endCodesSet.has(code) || isResetCode(code)) return code;
 	if (endCodesMap.has(code)) return endCodesMap.get(code)!;
 
 	// We have a few special cases to handle here:
