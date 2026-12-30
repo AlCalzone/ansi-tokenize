@@ -359,3 +359,13 @@ test("an empty parameter in a compound sequence only ends the styles before it",
 
 	expect(actual).toBe(expected);
 });
+
+test("combines dim with a bold code that has a leading zero", () => {
+	// `grep` and `ls` write bold as `01`
+	const str = "\x1b[2mdim\x1b[01mboth\x1b[m";
+	const expected = "\x1b[2mdim\x1b[1mboth\x1b[22m";
+
+	const actual = styledCharsToString(styledCharsFromTokens(tokenize(str)));
+
+	expect(actual).toBe(expected);
+});
