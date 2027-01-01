@@ -1,5 +1,5 @@
 import isFullwidthCodePoint from "is-fullwidth-code-point";
-import { getEndCode } from "./ansiCodes.js";
+import { getEndCode, isResetCode } from "./ansiCodes.js";
 import {
 	CC_0,
 	CC_9,
@@ -121,18 +121,29 @@ function parseSGRSequence(string: string, offset: number): string | undefined {
 }
 
 /**
+ * Terminals read a parameter as a number and an empty one as 0, so `01` is the same as `1`.
+ * Codes are compared as strings, so they must be written the same way.
+ */
+function normalizeSGRParameter(parameter: string): string {
+	if (parameter === "") return "0";
+	// Colon-separated subparameters are left as they are
+	return parameter.includes(":") ? parameter : parameter.replace(/^0+(?=\d)/, "");
+}
+
+/**
  * Splits compound SGR sequences like `\x1B[1;3;31m` into individual components
  */
 function splitCompoundSGRSequences(code: string): string[] {
-	if (!code.includes(";")) {
-		// Not a compound code
+	if (!code.includes(";") && (code.charCodeAt(2) !== CC_0 || isResetCode(code))) {
+		// Not a compound code, and no leading zeros to remove
 		return [code];
 	}
 
 	const codeParts = code
 		// Strip off the escape sequences \x1B[ and m
 		.slice(2, -1)
-		.split(";");
+		.split(";")
+		.map(normalizeSGRParameter);
 
 	const ret: string[] = [];
 	for (let i = 0; i < codeParts.length; i++) {

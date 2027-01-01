@@ -816,3 +816,14 @@ test.each(["\x1b[0m", "\x1b[m", "\x1b[00m"])("%j is its own end code", (reset) =
 
 	expect(tokens).toEqual([{ type: "ansi", code: reset, endCode: reset }]);
 });
+
+test.each([
+	["\x1b[01m", ["\x1b[1m"]],
+	["\x1b[01;031m", ["\x1b[1m", "\x1b[31m"]],
+	["\x1b[;1m", ["\x1b[0m", "\x1b[1m"]],
+	["\x1b[038;05;09m", ["\x1b[38;5;9m"]],
+	["\x1b[38;5;;1m", ["\x1b[38;5;0m", "\x1b[1m"]],
+	["\x1b[48;2;;010;m", ["\x1b[48;2;0;10;0m"]],
+])("reads the parameters of %j as numbers", (str, expected) => {
+	expect(tokenize(str).map((token) => token.type === "ansi" && token.code)).toEqual(expected);
+});
